@@ -112,7 +112,7 @@ abstract class NewDownloadUiChecker<
         linkChecker.suggestedName
             .onEach {
                 it?.let { name ->
-                    this.name.update { name }
+                    this.name.update { current -> current.ifBlank { name } }
                 }
             }.launchIn(scope)
 
