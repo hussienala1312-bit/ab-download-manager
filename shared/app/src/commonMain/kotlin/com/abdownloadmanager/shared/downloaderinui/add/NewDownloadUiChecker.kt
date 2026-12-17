@@ -112,23 +112,41 @@ abstract class NewDownloadUiChecker<
         linkChecker.suggestedName
             .onEach {
                 it?.let { name ->
-                    this.name.update { current ->
-    val media = setOf(
-        "jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "svg",
-        "mp4", "mkv", "webm", "mov", "avi", "m4v", "ts"
-    )
-    val ext = name.substringAfterLast('.', "").lowercase()
-    when {
-        // apps, zips and everything else: use the server's name
-        current.isBlank() || ext !in media -> name
-        // already has the right ending
-        current.endsWith(".$ext", ignoreCase = true) -> current
-        // website name plus the real ending
-        current.substringAfterLast('.', "").lowercase() in media ->
-            current.substringBeforeLast('.') + ".$ext"
-        else -> "$current.$ext"
-    }
-}
+                    val media = setOf(
+                        "jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "svg",
+                        "mp4", "mkv", "webm", "mov", "avi", "m4v", "ts"
+                    )
+                    // what the server says the file is, e.g. image/jpeg
+                    val info = linkChecker.responseInfo.value
+                            as? ir.amirab.downloader.connection.response.HttpResponseInfo
+                    val type = info?.responseHeaders?.get("content-type").orEmpty()
+                        .substringBefore(';').trim().lowercase()
+                    val typeExt =
+                        if (type.startsWith("image/") || type.startsWith("video/")) {
+                            when (val sub = type.substringAfter('/')) {
+                                "jpeg" -> "jpg"
+                                "svg+xml" -> "svg"
+                                "quicktime" -> "mov"
+                                "x-matroska" -> "mkv"
+                                "mp2t" -> "ts"
+                                else -> sub
+                            }
+                        } else ""
+                    val ext = listOf(name.substringAfterLast('.', "").lowercase(), typeExt)
+                        .firstOrNull { e -> e in media }
+
+                    val newName = if (initialName.isBlank() || ext == null) {
+                        // apps, zips and everything else: use the server's name
+                        name
+                    } else {
+                        // images and videos: website name plus the right ending
+                        val oldExt = initialName.substringAfterLast('.', "").lowercase()
+                        val base =
+                            if (oldExt in media) initialName.substringBeforeLast('.')
+                            else initialName
+                        "$base.$ext"
+                    }
+                    this.name.update { newName }
                 }
             }.launchIn(scope)
 
