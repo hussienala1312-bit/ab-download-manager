@@ -112,7 +112,23 @@ abstract class NewDownloadUiChecker<
         linkChecker.suggestedName
             .onEach {
                 it?.let { name ->
-                    this.name.update { current -> current.ifBlank { name } }
+                    this.name.update { current ->
+    val media = setOf(
+        "jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "svg",
+        "mp4", "mkv", "webm", "mov", "avi", "m4v", "ts"
+    )
+    val ext = name.substringAfterLast('.', "").lowercase()
+    when {
+        // apps, zips and everything else: use the server's name
+        current.isBlank() || ext !in media -> name
+        // already has the right ending
+        current.endsWith(".$ext", ignoreCase = true) -> current
+        // website name plus the real ending
+        current.substringAfterLast('.', "").lowercase() in media ->
+            current.substringBeforeLast('.') + ".$ext"
+        else -> "$current.$ext"
+    }
+}
                 }
             }.launchIn(scope)
 
