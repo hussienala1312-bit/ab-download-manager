@@ -82,9 +82,8 @@ class NativeMessaging(
             description = AppInfo.displayName,
             path = execFile,
             type = "stdio",
-            allowedOrigins = listOf(
-                SharedConstants.chromeExtensionOrigin,
-                "chrome-extension://jkgfkjppmheebpbnibfkadpechfebomm/"
+            allowedExtensions = listOf(
+                SharedConstants.firefoxExtensionId
             )
         )
     }
@@ -98,7 +97,8 @@ class NativeMessaging(
             path = execFile,
             type = "stdio",
             allowedOrigins = listOf(
-                SharedConstants.chromeExtensionOrigin
+                SharedConstants.chromeExtensionOrigin,
+                "chrome-extension://jkgfkjppmheebpbnibfkadpechfebomm/"
             )
         )
     }
