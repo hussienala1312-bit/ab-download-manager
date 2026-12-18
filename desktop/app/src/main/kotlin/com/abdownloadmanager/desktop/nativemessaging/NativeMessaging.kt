@@ -82,8 +82,9 @@ class NativeMessaging(
             description = AppInfo.displayName,
             path = execFile,
             type = "stdio",
-            allowedExtensions = listOf(
-                SharedConstants.firefoxExtensionId
+            allowedOrigins = listOf(
+                SharedConstants.chromeExtensionOrigin,
+                "chrome-extension://jkgfkjppmheebpbnibfkadpechfebomm/"
             )
         )
     }
